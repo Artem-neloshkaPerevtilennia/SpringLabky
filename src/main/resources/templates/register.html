@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout(pageTitle='Реєстрація', view='register')}">
+<body>
+<section th:fragment="content">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card shadow-sm">
+        <div class="card-body p-5">
+          <h1 class="card-title text-center mb-4 fs-3">Створення облікового запису</h1>
+          <div id="error-message" class="alert alert-danger d-none" role="alert"></div>
+          <div id="success-message" class="alert alert-success d-none" role="alert"></div>
+
+          <form id="register-form">
+            <div class="mb-3">
+              <label for="username" class="form-label">Ім'я користувача</label>
+              <input type="text" id="username" name="username" required class="form-control">
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input type="email" id="email" name="email" required class="form-control">
+            </div>
+            <div class="mb-4">
+              <label for="password" class="form-label">Пароль</label>
+              <input type="password" id="password" name="password" required class="form-control">
+            </div>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary btn-lg">Зареєструватися</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('register-form').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      const username = document.getElementById('username').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const errorMessageDiv = document.getElementById('error-message');
+      const successMessageDiv = document.getElementById('success-message');
+      errorMessageDiv.classList.add('d-none');
+      successMessageDiv.classList.add('d-none');
+
+      try {
+        const response = await fetch('/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, password })
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || 'Помилка реєстрації. Можливо, такий користувач вже існує.');
+        }
+
+        successMessageDiv.textContent = 'Реєстрація успішна! Тепер ви можете увійти.';
+        successMessageDiv.classList.remove('d-none');
+        document.getElementById('register-form').reset();
+        setTimeout(() => window.location.href = '/login', 2000);
+
+      } catch (error) {
+        errorMessageDiv.textContent = error.message;
+        errorMessageDiv.classList.remove('d-none');
+      }
+    });
+  </script>
+</section>
+</body>
+</html>

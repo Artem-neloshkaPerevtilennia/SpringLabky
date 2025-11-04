@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout(pageTitle='Вхід', view='login')}">
+<body>
+<section th:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body p-5">
+                    <h1 class="card-title text-center mb-4 fs-3">Вхід в обліковий запис</h1>
+                    <div id="error-message" class="alert alert-danger d-none" role="alert"></div>
+
+                    <form id="login-form">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Ім'я користувача</label>
+                            <input type="text" id="username" name="username" required class="form-control">
+                        </div>
+                        <div class="mb-4">
+                            <label for="password" class="form-label">Пароль</label>
+                            <input type="password" id="password" name="password" required class="form-control">
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">Увійти</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMessageDiv = document.getElementById('error-message');
+            errorMessageDiv.classList.add('d-none');
+
+            try {
+                const response = await fetch('/authenticate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Неправильне ім\'я користувача або пароль.');
+                }
+
+                const data = await response.json();
+                const expires = new Date(Date.now() + 86400 * 1000).toUTCString();
+                document.cookie = `jwt-token=${data.jwt}; path=/; expires=${expires}; SameSite=Strict`;
+
+                window.location.href = '/profile';
+            } catch (error) {
+                errorMessageDiv.textContent = error.message;
+                errorMessageDiv.classList.remove('d-none');
+            }
+        });
+    </script>
+</section>
+</body>
+</html>

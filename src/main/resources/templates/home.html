@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{_layout :: layout(pageTitle='Головна', view='home')}">
+<body>
+<section th:fragment="content">
+  <h1 class="display-4 fw-bold text-center mb-4">Каталог книг</h1>
+
+  <div class="card card-body mb-5 shadow-sm">
+    <form th:action="@{/}" th:object="${filter}" method="get" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label for="title" class="form-label">Назва книги</label>
+        <input type="text" id="title" class="form-control" th:field="*{title}">
+      </div>
+      <div class="col-md-3">
+        <label for="authorId" class="form-label">Автор</label>
+        <select id="authorId" class="form-select" th:field="*{authorId}">
+          <option value="">-- Всі автори --</option>
+          <option th:each="author : ${authors}"
+                  th:value="${author.id}"
+                  th:text="${author.firstName + ' ' + author.surname}">Автор</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label for="keyword" class="form-label">Ключове слово</label>
+        <select id="keyword" class="form-select" th:field="*{keyword}">
+          <option value="">-- Всі слова --</option>
+          <option th:each="kw : ${keywords}"
+                  th:value="${kw.keyword}"
+                  th:text="${kw.keyword}">Ключове слово</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label for="publishedDate" class="form-label">Дата публікації</label>
+        <input type="date" id="publishedDate" class="form-control" th:field="*{publishedDate}">
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary">Пошук</button>
+        <a th:href="@{/}" class="btn btn-secondary mt-1">Скинути</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+    <div th:each="book : ${bookPage.content}" class="col">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title fw-bold" th:text="${book.title}">Назва книги</h5>
+          <p class="card-text text-muted small">
+            Дата публікації: <span th:text="${#temporals.format(book.publishedDate, 'dd.MM.yyyy')}">01.01.2000</span>
+          </p>
+          <div class="mt-auto">
+            <h6 class="fw-bold">Автори:</h6>
+            <ul class="list-unstyled mb-0">
+              <li th:each="author : ${book.authors}" th:text="${author.firstName + ' ' + author.surname}">Ім'я Автора</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:if="${bookPage.isEmpty()}" class="alert alert-info mt-4">
+    Книг за вашим запитом не знайдено.
+  </div>
+
+  <nav aria-label="Page navigation" class="mt-5" th:if="${bookPage.totalPages > 1}">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" th:classappend="${bookPage.first} ? 'disabled'">
+        <a class="page-link" th:href="@{/(page=${bookPage.number - 1}, title=${filter.title}, authorId=${filter.authorId}, keyword=${filter.keyword}, publishedDate=${filter.publishedDate})}">Назад</a>
+      </li>
+
+      <li class="page-item" th:each="pageNumber : ${pageNumbers}"
+          th:classappend="${pageNumber == bookPage.number + 1} ? 'active'">
+        <a class="page-link" th:href="@{/(page=${pageNumber - 1}, title=${filter.title}, authorId=${filter.authorId}, keyword=${filter.keyword}, publishedDate=${filter.publishedDate})}"
+           th:text="${pageNumber}"></a>
+      </li>
+
+      <li class="page-item" th:classappend="${bookPage.last} ? 'disabled'">
+        <a class="page-link" th:href="@{/(page=${bookPage.number + 1}, title=${filter.title}, authorId=${filter.authorId}, keyword=${filter.keyword}, publishedDate=${filter.publishedDate})}">Вперед</a>
+      </li>
+    </ul>
+  </nav>
+</section>
+</body>
+</html>
